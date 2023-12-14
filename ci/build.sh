@@ -2,11 +2,11 @@
 echo "Before ..."
 export COMPOSE_DOCKER_CLI_BUILD=0
 export AUTH0_CLIENT_ID="acid"
-export WORKDIR=.
+export WORKDIR=$(pwd)
 
 echo "WORKDIR:" $WORKDIR
 echo "DOCKER_SECRET_PYTHON:" $DOCKER_SECRET_PYTHON
-echo "AUTH0_CLIENT_ID:" AUTH0_CLIENT_ID
+echo "AUTH0_CLIENT_ID:" $AUTH0_CLIENT_ID
 
 echo "Buildkit disabled ..."
 #docker build --tag "za-zcc-integration-app" -f  Dockerfile .
