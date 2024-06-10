@@ -32,15 +32,6 @@ const apis = [
     }
   },
   {
-    name: 'getEngagementContext'
-  },
-  {
-    name: 'getEngagementSecurableStatus'
-  },
-  {
-    name: 'startMediaRedirection'
-  },
-  {
     name: 'removeVirtualBackground'
   },
   {

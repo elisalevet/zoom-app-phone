@@ -4,21 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { apis } from "./apis";
 import { Authorization } from "./components/Authorization";
 import ApiScrollview from "./components/ApiScrollview";
-import SecureTransactionView from "./components/SecureTransactionView";
-import DisplaySecurableStatusPub1 from "./components/SecureTransactionView";
-import Button from "react-bootstrap/Button";
-
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 let once = 0; // to prevent increasing number of event listeners being added
-
-var currentEngagementId = "None";
-var contextStorageDict = {};
-const onEngagementMediaRedirectHandler = (message) => {
-	
-	
-};
 
 function App() {
   const history = useHistory();
@@ -26,66 +15,10 @@ function App() {
   const [error, setError] = useState(null);
   const [user, setUser] = useState(null);
   const [runningContext, setRunningContext] = useState(null);
-  const [engagementId, setEngagementId] = useState(null);
-  const [engagementName, setEngagementName] = useState(null);
-  const [engagementQueue, setEngagementQueue] = useState(null);
   const [connected, setConnected] = useState(false);
   const [counter, setCounter] = useState(0);
   const [preMeeting, setPreMeeting] = useState(true); // start with pre-meeting code
   const [userContextStatus, setUserContextStatus] = useState("");
-  
-  const [engagementChannelTypes, setEngagementChannelTypes] = useState("");
-  const [acceptTime, setAcceptTime] = useState(0);
-  const [createTime, setCreateTime] = useState(0);
-  const [engStatus, setEngStatus] = useState("");
-  const [consumerId, setConsumerId] = useState("");
-  const [consumerDisplayName, setConsumerDisplayName] = useState("");
-  const [consumerNumber, setConsumerNumber] = useState("");
-  const [consumerEmail, setConsumerEmail] = useState("");
-  
-  //const [secPCIReady, setPCIReady] = useState("");
-  //const [secRegion, setSecRegion] = useState("");
-  //const [secCalleeNumber, setCalleeNumber] = useState("");
-  //const [secCallerNumber, setCallerNumber] = useState("");
-
-  function DisplayEngagementInfo(engagementContext) {
-    //DisplaySecurableStatusPub1();
-	if (engagementContext){
-		currentEngagementId = engagementContext.engagementId;
-		setEngagementId(engagementContext.engagementId);
-		setEngagementName(engagementContext.name);
-		setEngagementQueue(engagementContext.queueName);
-		setEngagementChannelTypes(engagementContext.channelType);
-		setAcceptTime(engagementContext.acceptTime);
-		setCreateTime(engagementContext.startTime);
-		setEngStatus(engagementContext.status);
-		for (let i in engagementContext.consumers){
-			let consumer = engagementContext.consumers[i];
-			setConsumerId(consumer.consumerId);
-			setConsumerDisplayName(consumer.consumerDisplayName);
-			setConsumerNumber(consumer.consumerNumber);
-			setConsumerEmail(consumer.consumerEmail);
-		}
-	}
-  }
-  
-  function Test1(){
-	  console.log("Test1 event");
-	  //DisplaySecurableStatusPub1();
-  }
-  
-  //function DisplaySecurableStatus1(securableStatus) {
-  //  if (securableStatus){
-  //			if (securableStatus.secureTransactionReady){
-	//			setPCIReady(securableStatus.secureTransactionReady);
-		//	} else {
-		//		setPCIReady(securableStatus.notReadyReason);
-		//	}
-		//	setSecRegion(securableStatus.region);
-		//	setCalleeNumber(securableStatus.calleeNumber);
-		//	setCallerNumber(securableStatus.callerNumber);
-	  //}
-  //}
 
   useEffect(() => {
     async function configureSdk() {
@@ -113,12 +46,6 @@ function App() {
             "onConnect",
             "postMessage",
             "onMessage",
-			"onEngagementEnd",
-			"startMediaRedirection",
-			"getEngagementContext",
-			"getEngagementSecurableStatus",
-			"onEngagementContextChange",
-			"onEngagementMediaRedirect",
 
             // in-client api and event
             "authorize",
@@ -141,45 +68,6 @@ function App() {
         zoomSdk.onShareApp((data) => {
           console.log(data);
         });
-		zoomSdk.addEventListener("onEngagementEnd", (message) => {
-          console.log("onEngagementEnd event:");
-		  console.log(message);
-        });
-		
-		zoomSdk.addEventListener("onMessage", (event) => {
-          console.log("onMessage event");
-        });
-		console.log("onMessage event installed!");
-		
-		zoomSdk.addEventListener("onEngagementContextChange", (message) => {
-          console.log("onEngagementContextChange event:");
-		  console.log(message);
-		  setEngagementId(message.engagement.engagementId);
-		  currentEngagementId = message.engagement.engagementId;
-		  let contextValue = contextStorageDict[currentEngagementId];
-		  if ((contextValue != null) && (contextValue != "")){
-			  document.getElementById('engagement-context-input').value = contextValue;
-		  } else {
-			  document.getElementById('engagement-context-input').value = "";
-		  }
-        });
-		//zoomSdk.addEventListener("onEngagementMediaRedirect", (message) => {
-        //  console.log("onEngagementMediaRedirect event:");
-		//  console.log(message);
-		  //Test1();
-        //});
-		console.log("Engagement handlers installed!");
-		
-		async function QueryEngagementInfo(){
-			let engResult = await zoomSdk.getEngagementContext({
-				engagementId: "",
-				linkId: "",
-			});
-			let engagementContext = engResult.engagement;
-			console.log(JSON.stringify(engagementContext));
-			DisplayEngagementInfo(engagementContext);
-		};
-		QueryEngagementInfo();
       } catch (error) {
         console.log(error);
         setError("There was an error configuring the JS SDK");
@@ -301,39 +189,10 @@ function App() {
       </div>
     );
   }
-  
-   const getEngagementContextHandler = (e) => {
-	   async function queryEngagmentInfoHandler(){
-		  let secResult = await zoomSdk.getEngagementSecurableStatus({
-		  engagementId: "",
-          linkId: "2333",
-		  });
-		  let engResult = await zoomSdk.getEngagementContext({
-				engagementId:"1",
-				linkId:"2"
-			});
-		  let engagementContext = engResult.engagement;
-		  console.log(JSON.stringify(engagementContext));
-		  currentEngagementId = engagementContext.engagementId;
-		  let contextValue = contextStorageDict[currentEngagementId];
-		  if ((contextValue != null) && (contextValue != "")){
-			  document.getElementById('engagement-context-input').value = contextValue;
-		  }
-		  DisplayEngagementInfo(engagementContext);
-	   }
-	   console.log("getEngagementContext click", e);
-	   queryEngagmentInfoHandler();
-  };
-  
-  const onEngagementInputNoteChange = (e) => {
-	if ((currentEngagementId != null) && (currentEngagementId != "")){
-		contextStorageDict[currentEngagementId] = document.getElementById('engagement-context-input').value;
-	}
-  };
 
   return (
     <div className="App">
-      <h1>PCIPal {user ? ` ${user.first_name} ${user.last_name}` : " Test App"}!</h1>
+      <h1>Hello{user ? ` ${user.first_name} ${user.last_name}` : " Zoom Apps user"}!</h1>
       <p>{`User Context Status: ${userContextStatus}`}</p>
       <p>
         {runningContext ?
@@ -341,32 +200,7 @@ function App() {
           "Configuring Zoom JavaScript SDK..."
         }
       </p>
-	  
-	  <Button className="api-button" onClick={getEngagementContextHandler} >
-		getEngagementContext
-	  </Button>	
-  
-	  <p>{`Engagement Id: ${engagementId}`}</p>
-	  <p>{`Name: ${engagementName}`}</p>
-	  <p>{`Queue: ${engagementQueue}`}</p>
-	  <p>{`Channel Types: ${engagementChannelTypes}`}</p>
-	  <p>{`Accept Time: ${acceptTime}`}</p>
-	  <p>{`Create Time: ${createTime}`}</p>
-	  <p>{`Status: ${engStatus}`}</p>
-	  <p>{`Consumer Id: ${consumerId}`}</p>
-	  <p>{`Consumer Name: ${consumerDisplayName}`}</p>
-	  <p>{`Consumer Number: ${consumerNumber}`}</p>
-	  <p>{`Consumer Email: ${consumerEmail}`}</p>
-	  
-	  <input placeholder="Note"
-	    onChange={onEngagementInputNoteChange}
-        label="Enter"
-        id="engagement-context-input"
-      />
-	  
-	  <SecureTransactionView />
-	  
-	  <h3>Zoom Apps API List</h3>
+
       <ApiScrollview />
       <Authorization
         handleError={setError}
