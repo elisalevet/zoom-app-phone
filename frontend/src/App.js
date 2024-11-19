@@ -6,6 +6,7 @@ import { Authorization } from "./components/Authorization";
 import ApiScrollview from "./components/ApiScrollview";
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
+import Engagement from "./components/Engagement";
 
 let once = 0; // to prevent increasing number of event listeners being added
 
@@ -55,6 +56,13 @@ function App() {
             "onMyUserContextChange",
             "sendAppInvitationToAllParticipants",
             "sendAppInvitation",
+
+            // zcc engagement api and event
+            'onEngagementContextChange',
+            'onEngagementEnd',
+            'onEngagementMediaRedirect',
+            'onEngagementStatusChange',
+            'onEngagementVariableValueChange',
           ],
           version: "0.16.0",
         });
@@ -200,7 +208,6 @@ function App() {
           "Configuring Zoom JavaScript SDK..."
         }
       </p>
-
       <ApiScrollview />
       <Authorization
         handleError={setError}
@@ -209,6 +216,7 @@ function App() {
         user={user}
         userContextStatus={userContextStatus}
       />
+      <Engagement />
 
     </div>
   );
