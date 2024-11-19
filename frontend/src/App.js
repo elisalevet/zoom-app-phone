@@ -88,7 +88,7 @@ function App() {
 
   useEffect(() => {
     configureSdk();
-  }, []);
+  }, [counter]);
 
   // PRE-MEETING
   let on_message_handler_client = useCallback(
