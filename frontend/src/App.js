@@ -6,6 +6,7 @@ import { Authorization } from "./components/Authorization";
 import ApiScrollview from "./components/ApiScrollview";
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
+import Engagement from "./components/Engagement";
 
 let once = 0; // to prevent increasing number of event listeners being added
 
@@ -19,63 +20,73 @@ function App() {
   const [counter, setCounter] = useState(0);
   const [preMeeting, setPreMeeting] = useState(true); // start with pre-meeting code
   const [userContextStatus, setUserContextStatus] = useState("");
+  const [showZoomApps, setShowZoomApps] = useState(false);
+
+  async function configureSdk() {
+    // to account for the 2 hour timeout for config
+    const configTimer = setTimeout(() => {
+      setCounter(counter + 1);
+    }, 120 * 60 * 1000);
+
+    try {
+      // Configure the JS SDK, required to call JS APIs in the Zoom App
+      // These items must be selected in the Features -> Zoom App SDK -> Add APIs tool in Marketplace
+      const configResponse = await zoomSdk.config({
+        capabilities: [
+          // apis demoed in the buttons
+          ...apis.map((api) => api.name), // IMPORTANT
+
+          // demo events
+          "onSendAppInvitation",
+          "onShareApp",
+          "onActiveSpeakerChange",
+          "onMeeting",
+
+          // connect api and event
+          "connect",
+          "onConnect",
+          "postMessage",
+          "onMessage",
+
+          // in-client api and event
+          "authorize",
+          "onAuthorized",
+          "promptAuthorize",
+          "getUserContext",
+          "onMyUserContextChange",
+          "sendAppInvitationToAllParticipants",
+          "sendAppInvitation",
+
+          // zcc engagement api and event
+          'getEngagementContext',
+          'getEngagementStatus',
+          'onEngagementContextChange',
+          'onEngagementMediaRedirect',
+          'onEngagementStatusChange',
+          'onEngagementVariableValueChange',
+        ],
+        version: "0.16.0",
+      });
+      console.log("App configured", configResponse);
+      // The config method returns the running context of the Zoom App
+      setRunningContext(configResponse.runningContext);
+      setUserContextStatus(configResponse.auth.status);
+      zoomSdk.onSendAppInvitation((data) => {
+        console.log(data);
+      });
+      zoomSdk.onShareApp((data) => {
+        console.log(data);
+      });
+    } catch (error) {
+      console.log(error);
+      setError("There was an error configuring the JS SDK");
+    }
+    return () => {
+      clearTimeout(configTimer);
+    };
+  }
 
   useEffect(() => {
-    async function configureSdk() {
-      // to account for the 2 hour timeout for config
-      const configTimer = setTimeout(() => {
-        setCounter(counter + 1);
-      }, 120 * 60 * 1000);
-
-      try {
-        // Configure the JS SDK, required to call JS APIs in the Zoom App
-        // These items must be selected in the Features -> Zoom App SDK -> Add APIs tool in Marketplace
-        const configResponse = await zoomSdk.config({
-          capabilities: [
-            // apis demoed in the buttons
-            ...apis.map((api) => api.name), // IMPORTANT
-
-            // demo events
-            "onSendAppInvitation",
-            "onShareApp",
-            "onActiveSpeakerChange",
-            "onMeeting",
-
-            // connect api and event
-            "connect",
-            "onConnect",
-            "postMessage",
-            "onMessage",
-
-            // in-client api and event
-            "authorize",
-            "onAuthorized",
-            "promptAuthorize",
-            "getUserContext",
-            "onMyUserContextChange",
-            "sendAppInvitationToAllParticipants",
-            "sendAppInvitation",
-          ],
-          version: "0.16.0",
-        });
-        console.log("App configured", configResponse);
-        // The config method returns the running context of the Zoom App
-        setRunningContext(configResponse.runningContext);
-        setUserContextStatus(configResponse.auth.status);
-        zoomSdk.onSendAppInvitation((data) => {
-          console.log(data);
-        });
-        zoomSdk.onShareApp((data) => {
-          console.log(data);
-        });
-      } catch (error) {
-        console.log(error);
-        setError("There was an error configuring the JS SDK");
-      }
-      return () => {
-        clearTimeout(configTimer);
-      };
-    }
     configureSdk();
   }, [counter]);
 
@@ -192,23 +203,27 @@ function App() {
 
   return (
     <div className="App">
-      <h1>Hello{user ? ` ${user.first_name} ${user.last_name}` : " Zoom Apps user"}!</h1>
-      <p>{`User Context Status: ${userContextStatus}`}</p>
-      <p>
-        {runningContext ?
-          `Running Context: ${runningContext}` :
-          "Configuring Zoom JavaScript SDK..."
-        }
-      </p>
+      <Engagement configureSdk={configureSdk} />
+      <br />
+      <button onClick={() => setShowZoomApps(!showZoomApps)}>{showZoomApps ? `Hide` : `Show`} Zoom Apps APIs</button>
 
-      <ApiScrollview />
-      <Authorization
-        handleError={setError}
-        handleUserContextStatus={setUserContextStatus}
-        handleUser={setUser}
-        user={user}
-        userContextStatus={userContextStatus}
-      />
+      {showZoomApps && <div><h1>Hello{user ? ` ${user.first_name} ${user.last_name}` : " Zoom Apps user"}!</h1>
+        <p>{`User Context Status: ${userContextStatus}`}</p>
+        <p>
+          {runningContext ?
+            `Running Context: ${runningContext}` :
+            "Configuring Zoom JavaScript SDK..."
+          }
+        </p>
+        <ApiScrollview />
+        <Authorization
+          handleError={setError}
+          handleUserContextStatus={setUserContextStatus}
+          handleUser={setUser}
+          user={user}
+          userContextStatus={userContextStatus}
+        />
+      </div>}
 
     </div>
   );
