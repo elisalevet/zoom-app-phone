@@ -18,3 +18,84 @@
 .input-types label {
   margin: 0;
 }
+
+.work-item-container {
+  max-width: 600px;
+  margin: 20px auto;
+  padding: 20px;
+  border: 2px solid #90CAF9; /* Green border */
+  border-radius: 12px;
+  background-color: #f9f9f9;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  font-family: Arial, sans-serif;
+}
+
+.work-item-container h2 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.work-item-container ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.work-item-container li {
+  padding: 8px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.work-item-container li:last-child {
+  border-bottom: none;
+}
+
+.work-item-container strong {
+  color: #4CAF50;
+  
+}
+
+h1 {
+  text-align: center;
+  color: #555; /* grey hue */
+  font-family: 'Arial Rounded MT Bold', 'Helvetica Rounded', Arial, sans-serif;
+}
+
+h3 {
+  color: #555; /* grey hue */
+  font-family: 'Arial Rounded MT Bold', 'Helvetica Rounded', Arial, sans-serif;
+  font-size: 0.9rem; /* smaller font size for h3 */
+}
+
+.submit {
+  border-radius: 8px;       /* rounded corners */
+  font-weight: bold;         /* bold text */
+  background-color: #2196F3; /* blue background */
+  color: #fff;               /* white text for contrast */
+  padding: 10px 15px;
+  border: none;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background-color: #1976D2; /* darker blue on hover */
+}
+
+textarea {
+  border: 1px solid #90CAF9; /* light blue border */
+  border-radius: 6px;
+  padding: 8px;
+  font-family: Arial, sans-serif;
+}
+
+input[type="text"] {
+  border: 1px solid #90CAF9; /* light blue border */
+  border-radius: 6px;
+  padding: 8px;
+  font-family: Arial, sans-serif;
+}
+
+label {
+  color: #555; /* grey hue */
+  font-family: 'Arial Rounded MT Bold', 'Helvetica Rounded', Arial, sans-serif;
+}

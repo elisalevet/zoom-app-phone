@@ -11,6 +11,7 @@ const middleware = require('./middleware')
 const zoomAppRouter = require('./api/zoomapp/router')
 const zoomRouter = require('./api/zoom/router')
 const thirdPartyOAuthRouter = require('./api/thirdpartyauth/router')
+const zccRouter = require('./api/contactcenter/router')
 // Create app
 const app = express()
 
@@ -40,6 +41,9 @@ if (
 }
 
 app.use('/zoom', zoomRouter)
+
+//separate router created to uitlize CC credentials for admin level scopes 
+app.use('/contactcenter', zccRouter)
 
 app.get('/hello', (req, res) => {
   res.send('Hello Zoom Apps!')
