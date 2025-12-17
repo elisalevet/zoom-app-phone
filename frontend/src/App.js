@@ -20,9 +20,9 @@ function App() {
   const [counter, setCounter] = useState(0);
   const [preMeeting, setPreMeeting] = useState(true); // start with pre-meeting code
   const [userContextStatus, setUserContextStatus] = useState("");
-  const [showZoomApps, setShowZoomApps] = useState(false);
+  const [showZoomApps] = useState(false);
 
-  async function configureSdk() {
+  const configureSdk = useCallback(async () => {
     // to account for the 2 hour timeout for config
     const configTimer = setTimeout(() => {
       setCounter(counter + 1);
@@ -57,13 +57,12 @@ function App() {
           "sendAppInvitationToAllParticipants",
           "sendAppInvitation",
 
-          // zcc engagement api and event
-          'getEngagementContext',
-          'getEngagementStatus',
-          'onEngagementContextChange',
-          'onEngagementMediaRedirect',
-          'onEngagementStatusChange',
-          'onEngagementVariableValueChange',
+          // zoom phone api and event
+          'getPhoneContext',
+          'onPhoneCalleeAnswered',
+          'onPhoneCalleeRejected',
+          'onPhoneCallEnded',
+          'onPhoneContext',
         ],
         version: "0.16.0",
       });
@@ -84,11 +83,11 @@ function App() {
     return () => {
       clearTimeout(configTimer);
     };
-  }
+  }, [counter]);
 
   useEffect(() => {
     configureSdk();
-  }, [counter]);
+  }, [configureSdk]);
 
   // PRE-MEETING
   let on_message_handler_client = useCallback(

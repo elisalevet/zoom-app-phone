@@ -98,6 +98,7 @@ Follow these instructions for the "Development" section
     - `onMyUserContextChange`
     - `onSendAppInvitation`
     - `onShareApp`
+
     - `openUrl`
     - `postMessage`
     - `promptAuthorize`
